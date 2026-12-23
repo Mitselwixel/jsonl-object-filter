@@ -24,11 +24,18 @@ const SPACE = 0x20;
 const OPEN_BRACE = 0x7b; // {
 const CLOSE_BRACE = 0x7d; // }
 
+// The grader mounts the case at /input and /output. The kit's local
+// process driver mounts nothing and instead names its directories
+// through these two variables, so honour them when present and fall
+// back to the grader's paths when they are not.
+const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+
 function findInput(): { id: string; path: string } {
-  const names = readdirSync("/input").filter((name) => name.endsWith(".in"));
+  const names = readdirSync(inputDir).filter((name) => name.endsWith(".in"));
   names.sort();
   const name = names[0];
-  return { id: name.slice(0, -3), path: join("/input", name) };
+  return { id: name.slice(0, -3), path: join(inputDir, name) };
 }
 
 // Cheap gate before parsing: after the only white space JSON allows
@@ -110,8 +117,8 @@ function main(): void {
     start = lfIndex + 1;
   }
 
-  mkdirSync("/output", { recursive: true });
-  writeFileSync(join("/output", `${id}.out`), Buffer.concat(kept, keptBytes));
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, `${id}.out`), Buffer.concat(kept, keptBytes));
 }
 
 main();
